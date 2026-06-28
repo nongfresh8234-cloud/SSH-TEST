@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  credits   Float    @default(0)
+  role      String   @default("player")
+  createdAt DateTime @default(now())
+
+  transactions Transaction[]
+  createdRooms Room[]        @relation("creator")
+  joinedRooms  Room[]        @relation("opponent")
+  wonRooms     Room[]        @relation("winner")
+}
+
+model Room {
+  id             String   @id @default(cuid())
+  betAmount      Float
+  status         String   @default("waiting")
+  creatorId      String
+  opponentId     String?
+  winnerId       String?
+  creatorReport  String?
+  opponentReport String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  creator  User  @relation("creator", fields: [creatorId], references: [id])
+  opponent User? @relation("opponent", fields: [opponentId], references: [id])
+  winner   User? @relation("winner", fields: [winnerId], references: [id])
+}
+
+model Transaction {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  amount    Float
+  note      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
